@@ -1,0 +1,54 @@
+{
+  "info": {
+    "name": "Sabre Ticket API Gateway",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "apiKey", "value": "" },
+    { "key": "agentId", "value": "postman" },
+    { "key": "offerId", "value": "" },
+    { "key": "bookingId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "Search flights",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "x-api-key", "value": "{{apiKey}}" },
+          { "key": "x-agent-id", "value": "{{agentId}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"slices\": [{\"origin\": \"DXB\", \"destination\": \"LHR\", \"departureDate\": \"2027-02-10\"}],\n  \"passengers\": {\"adults\": 1, \"children\": 0, \"infants\": 0},\n  \"cabinClass\": \"ECONOMY\",\n  \"currency\": \"AED\",\n  \"directOnly\": false\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/flights/search"
+      }
+    },
+    {
+      "name": "Revalidate offer",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "x-api-key", "value": "{{apiKey}}" },
+          { "key": "x-agent-id", "value": "{{agentId}}" }
+        ],
+        "url": "{{baseUrl}}/api/v1/flights/offers/{{offerId}}/revalidate"
+      }
+    },
+    {
+      "name": "Retrieve booking",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "x-api-key", "value": "{{apiKey}}" }],
+        "url": "{{baseUrl}}/api/v1/bookings/{{bookingId}}?source=NDC"
+      }
+    }
+  ]
+}
