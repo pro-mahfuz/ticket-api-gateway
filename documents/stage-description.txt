@@ -1,0 +1,42 @@
+Stage descriptions
+1. Client request
+   Postman sends origins, destinations, travel dates, passengers, cabin class, and currency.
+2. Express API
+   The request enters POST /api/v1/flights/search. Security headers, rate limiting, API-key validation, and JSON parsing are applied.
+3. Request validation
+   Zod validates airport codes, dates, passenger quantities, currency, and cabin class. Invalid input returns 400 VALIDATION_ERROR.
+4. Flight service
+   The service creates a unique searchId and coordinates the provider search, caching, expiration, and price sorting.
+5. Sabre adapter
+   The adapter translates the provider-independent search into a Sabre operation.
+6. BFM payload construction
+   The mapper builds OTA_AirLowFareSearchRQ, including POS/PCC, slices, passenger types, cabin, currency, content sources, and MaxResponses.
+7. Sabre client
+   The HTTP client requests an access token and adds it to the Sabre request.
+8. Authentication
+   The configured username string and password are encoded into Sabre’s OAuth v2 Basic credential. The token is cached and reused until near expiration.
+9. Bargain Finder Max
+   The gateway calls:
+   POST https://api.cert.platform.sabre.com/v5/offers/shop
+10. Sabre response
+    Sabre returns a Grouped Itinerary Response containing schedule, leg, fare, baggage, passenger, and itinerary references.
+11. Normalization
+    The mapper resolves Sabre’s references and converts each itinerary into the gateway’s simpler FlightOffer structure.
+12. Offer ID generation
+    Each normalized result receives a gateway UUID:
+    {
+      "id": "fd935a35-489e-407a-bfc8-cb828514093c"
+    }
+    This UUID is the offerId used for revalidation and booking.
+13. Offer caching
+    The gateway stores the normalized offer together with Sabre’s internal booking context. The cache entry is restricted to the original x-agent-id.
+14. Price sorting
+    Offers in the requested currency are sorted from lowest to highest total price.
+15. Client response
+    The API returns searchId, result count, and normalized flights:
+    {
+      "success": true,
+      "searchId": "...",
+      "totalResults": 50,
+      "flights": []
+    }
