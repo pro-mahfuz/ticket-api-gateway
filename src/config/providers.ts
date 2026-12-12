@@ -11,12 +11,8 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   API_KEY: optionalText,
   SABRE_ENVIRONMENT: z.enum(["cert", "production"]).default("cert"),
-  SABRE_CLIENT_ID: optionalText,
-  SABRE_CLIENT_SECRET: optionalText,
   SABRE_USERNAME: optionalText,
   SABRE_PASSWORD: optionalText,
-  SABRE_DOMAIN: z.string().default("AA"),
-  SABRE_TOKEN_CREDENTIALS: optionalText,
   SABRE_PCC: optionalText,
   SABRE_REQUESTOR_ID: z.string().default("1"),
   SABRE_COMPANY_CODE: z.string().default("TN"),
@@ -35,7 +31,6 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env) {
   const defaultBaseUrl = env.SABRE_ENVIRONMENT === "production"
     ? "https://api.platform.sabre.com"
     : "https://api.cert.platform.sabre.com";
-
   return {
     nodeEnv: env.NODE_ENV,
     port: env.PORT,
@@ -45,13 +40,9 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env) {
     sabre: {
       environment: env.SABRE_ENVIRONMENT,
       baseUrl: env.SABRE_BASE_URL ?? defaultBaseUrl,
-      authUrl: env.SABRE_AUTH_URL ?? `${env.SABRE_BASE_URL ?? defaultBaseUrl}/${env.SABRE_TOKEN_CREDENTIALS ? "v2" : "v3"}/auth/token`,
-      clientId: env.SABRE_CLIENT_ID,
-      clientSecret: env.SABRE_CLIENT_SECRET,
+      authUrl: env.SABRE_AUTH_URL ?? `${env.SABRE_BASE_URL ?? defaultBaseUrl}/v2/auth/token`,
       username: env.SABRE_USERNAME,
       password: env.SABRE_PASSWORD,
-      domain: env.SABRE_DOMAIN,
-      tokenCredentials: env.SABRE_TOKEN_CREDENTIALS,
       pcc: env.SABRE_PCC,
       requestorId: env.SABRE_REQUESTOR_ID,
       companyCode: env.SABRE_COMPANY_CODE,
@@ -62,16 +53,14 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env) {
 }
 
 export function assertSabreCredentials(config: AppConfig): void {
-  if (config.sabre.tokenCredentials) return;
-  if (
-    !config.sabre.clientId
-    || !config.sabre.clientSecret
-    || !config.sabre.username
-    || !config.sabre.password
-    || !config.sabre.pcc
-  ) {
+  const hasEprCredentials = Boolean(
+    config.sabre.username
+    && config.sabre.password
+    && config.sabre.pcc,
+  );
+  if (!hasEprCredentials) {
     throw new Error(
-      "Sabre credentials are missing. Set SABRE_TOKEN_CREDENTIALS for OAuth v2, or set client ID, client secret, EPR username, EPR password, and PCC for OAuth v3.",
+      "Sabre credentials are missing. Set SABRE_USERNAME, SABRE_PASSWORD, and SABRE_PCC.",
     );
   }
 }

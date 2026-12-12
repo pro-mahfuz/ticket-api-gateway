@@ -6,8 +6,8 @@ import { SabreMapper } from "../src/providers/sabre/sabre.mapper";
 const config = loadConfig({
   NODE_ENV: "test",
   SABRE_ENVIRONMENT: "cert",
-  SABRE_CLIENT_ID: "id",
-  SABRE_CLIENT_SECRET: "secret",
+  SABRE_USERNAME: "epr",
+  SABRE_PASSWORD: "password",
   SABRE_PCC: "ABCD",
 } as NodeJS.ProcessEnv);
 
@@ -24,6 +24,7 @@ test("builds a Sabre BFM v5 request", () => {
   const body = mapper.toSearchRequest(search);
   const request = body.OTA_AirLowFareSearchRQ;
   assert.equal(request.POS.Source[0].PseudoCityCode, "ABCD");
+  assert.equal(request.MaxResponses, "50");
   assert.equal(request.OriginDestinationInformation[0].OriginLocation.LocationCode, "DXB");
   assert.equal(request.TravelerInfoSummary.PriceRequestInformation.CurrencyCode, "AED");
   assert.deepEqual(request.TravelPreferences.TPA_Extensions.DataSources, {

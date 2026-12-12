@@ -38,6 +38,7 @@ export class SabreClient {
       };
       try {
         const response = await this.http.request<T>(request);
+
         return response.data;
       } catch (error) {
         if (axios.isAxiosError(error) && error.response?.status === 401 && attempt === 0) {

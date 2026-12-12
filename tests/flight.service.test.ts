@@ -10,8 +10,9 @@ import { FlightService } from "../src/services/flight.service";
 
 const config = loadConfig({
   NODE_ENV: "test",
-  SABRE_CLIENT_ID: "id",
-  SABRE_CLIENT_SECRET: "secret",
+  SABRE_USERNAME: "epr",
+  SABRE_PASSWORD: "password",
+  SABRE_PCC: "PCC1",
 } as NodeJS.ProcessEnv);
 
 function providerOffer(): ProviderOffer {

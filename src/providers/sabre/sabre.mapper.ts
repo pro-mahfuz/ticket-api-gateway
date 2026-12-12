@@ -104,7 +104,7 @@ export class SabreMapper {
       OTA_AirLowFareSearchRQ: {
         Version: "5",
         Target: "Production",
-        MaxResponses: request.maxResults ?? this.config.sabre.maxResults,
+        MaxResponses: String(request.maxResults ?? this.config.sabre.maxResults),
         ...sourceDetails,
         OriginDestinationInformation: originDestinations,
         TravelPreferences: {

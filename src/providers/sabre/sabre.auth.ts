@@ -29,16 +29,8 @@ export class SabreAuth {
 
   private async fetchToken(): Promise<string> {
     assertSabreCredentials(this.config);
-    const v2 = Boolean(this.config.sabre.tokenCredentials);
-    const credentials = this.config.sabre.tokenCredentials
-      ?? Buffer.from(`${this.config.sabre.clientId}:${this.config.sabre.clientSecret}`, "utf8").toString("base64");
-    const form: Record<string, string> = v2
-      ? { grant_type: "client_credentials" }
-      : {
-          grant_type: "password",
-          username: `${this.config.sabre.username}-${this.config.sabre.pcc}-${this.config.sabre.domain}`,
-          password: this.config.sabre.password!,
-        };
+    const credentials = this.buildV2Credentials();
+    const form: Record<string, string> = { grant_type: "client_credentials" };
 
     try {
       const response = await this.http.post<TokenResponse>(
@@ -65,5 +57,15 @@ export class SabreAuth {
       }
       throw error;
     }
+  }
+
+  private buildV2Credentials(): string {
+    const userId = this.encode(this.config.sabre.username!);
+    const password = this.encode(this.config.sabre.password!);
+    return this.encode(`${userId}:${password}`);
+  }
+
+  private encode(value: string): string {
+    return Buffer.from(value, "utf8").toString("base64");
   }
 }

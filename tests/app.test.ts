@@ -19,8 +19,9 @@ const provider: FlightProvider = {
 
 const config = loadConfig({
   NODE_ENV: "test",
-  SABRE_CLIENT_ID: "id",
-  SABRE_CLIENT_SECRET: "secret",
+  SABRE_USERNAME: "epr",
+  SABRE_PASSWORD: "password",
+  SABRE_PCC: "PCC1",
 } as NodeJS.ProcessEnv);
 
 test("serves health and validation responses", async () => {

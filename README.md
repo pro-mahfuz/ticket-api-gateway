@@ -29,10 +29,9 @@ copy .env.example .env
 npm run dev
 ```
 
-Set one of Sabre's supported sessionless OAuth credential sets:
+Configure Sabre's sessionless OAuth v2 credentials:
 
-- OAuth v2: `SABRE_TOKEN_CREDENTIALS` with the complete pre-encoded EPR credential expected by Sabre.
-- OAuth v3: `SABRE_CLIENT_ID`, `SABRE_CLIENT_SECRET`, `SABRE_USERNAME` (EPR), `SABRE_PASSWORD`, `SABRE_PCC`, and normally `SABRE_DOMAIN=AA`.
+- Set `SABRE_USERNAME`, `SABRE_PASSWORD`, and `SABRE_PCC`. The username is treated as an opaque string exactly as provided—normally Sabre's complete `V1:username:PCC:domain` value. The gateway never parses, prefixes, or compares it with `SABRE_PCC`; it only applies the required OAuth v2 encoding.
 
 Sabre API access is product- and PCC-specific. A valid token does not by itself activate BFM, Offers & Orders, Create PNR, or Booking Management.
 
